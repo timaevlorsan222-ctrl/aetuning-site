@@ -71,9 +71,10 @@
 
   /* Квиз: класс авто, услуги, контакт */
   var items = [
-    ['Полировка кузова', 9000], ['Химчистка салона', 6000], ['Бронеплёнка', 15000], ['Тонировка', 5000],
-    ['Антихром', 4000], ['Полировка стёкол', 7000], ['Шумоизоляция', 15000], ['Звёздное небо', 20000],
-    ['Удаление вмятин', 2500], ['Цветной полиуретан', 15000], ['Карбон', 40000], ['Локальный ремонт ЛКП', 5000]
+    ['Мойка', [1100, 1300, 1500, 1700]], ['Полировка кузова', [12000, 13000, 14000, 18000]], ['Керамика', [5000, 7000, 8000, 10000]],
+    ['Экспресс-химчистка', [4000, 4200, 4400, 5000]], ['Комплексная химчистка', [12000, 15000, 18000, 20000]], ['Бронеплёнка', 15000],
+    ['Цветной полиуретан', 15000], ['Тонировка', 5000], ['Антихром', 4000], ['Шумоизоляция', 15000],
+    ['Звёздное небо', 20000], ['Карбон', 40000], ['Удаление вмятин', 2500], ['Локальная покраска', 5000]
   ];
   /* Цены: четырёхзначные без пробела (9000), пятизначные с неразрывным (15 000), знак рубля тише числа */
   var fmt = function(n){ var s = n < 10000 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); return s + '\u00a0<span class="rub">₽</span>'; };
@@ -81,23 +82,27 @@
   var opts = document.getElementById('opts');
   items.forEach(function(it, i){
     var d = document.createElement('div'); d.className = 'opt';
-    d.innerHTML = '<input type="checkbox" id="o' + i + '" value="' + it[1] + '"><label for="o' + i + '"><span>' + it[0] + '</span><span>' + P(it[1]) + '</span></label>';
+    d.innerHTML = '<input type="checkbox" id="o' + i + '" value="' + i + '"><label for="o' + i + '"><span>' + it[0] + '</span><span class="qp"></span></label>';
     opts.appendChild(d);
   });
+  var qCls = function(){ var c = document.querySelector('input[name=cls]:checked'); return c ? +c.value - 1 : 0; };
+  var qPrice = function(it){ return Array.isArray(it[1]) ? it[1][qCls()] : it[1]; };
+  var qPrices = function(){ opts.querySelectorAll('.opt').forEach(function(d, i){ d.querySelector('.qp').innerHTML = P(qPrice(items[i])); }); };
+  qPrices();
   var sum = document.getElementById('sum'), note = document.getElementById('sumNote');
   function recalc(){
     var s = 0, n = 0;
-    opts.querySelectorAll('input:checked').forEach(function(c){ s += +c.value; n++; });
+    opts.querySelectorAll('input:checked').forEach(function(c){ s += qPrice(items[+c.value]); n++; });
     sum.innerHTML = n ? P(s) : '0\u00a0<span class="rub">₽</span>';
     document.getElementById('sum2').innerHTML = sum.innerHTML;
-    note.textContent = n ? 'Ориентир по минимальным ценам. Точную сумму назовём после осмотра.' : 'Отметьте хотя бы одну услугу';
+    note.textContent = n ? 'Это примерная стоимость для вашего класса машины. Итоговая зависит от её состояния.' : 'Отметьте хотя бы одну услугу';
     return n;
   }
   opts.addEventListener('change', recalc); recalc();
   var step = 0, panes = document.querySelectorAll('.qstep'), bars = document.querySelectorAll('.qbar span');
   var back = document.getElementById('qBack'), next = document.getElementById('qNext'), send = document.getElementById('qSend');
   var msg = document.getElementById('qMsg'), label = document.getElementById('qLabel');
-  var titles = ['Какая у вас машина', 'Что нужно сделать, можно несколько', 'Куда прислать расчёт'];
+  var titles = ['Какая у вас машина', 'Что сделать', 'Куда прислать расчёт'];
   function show(i){
     step = i;
     panes.forEach(function(p, k){ p.classList.toggle('on', k === i); });
@@ -113,8 +118,11 @@
     show(step + 1);
   });
   back.addEventListener('click', function(){ show(step - 1); });
-  /* Класс машины: выбрали и сразу дальше. Услуги можно отметить несколько, поэтому там кнопка «Узнать точную цену» */
-  document.querySelectorAll('input[name=cls]').forEach(function(r){ r.addEventListener('click', function(){ setTimeout(function(){ if (step === 0) show(1); }, 260); }); });
+  /* Класс машины: выбрали и сразу дальше. Услуги можно отметить несколько, поэтому там кнопка «Получить расчёт» */
+  document.querySelectorAll('input[name=cls]').forEach(function(r){
+    r.addEventListener('click', function(){ setTimeout(function(){ if (step === 0) show(1); }, 260); });
+    r.addEventListener('change', function(){ qPrices(); recalc(); if (window.aeSetCls) window.aeSetCls(+r.value - 1); });
+  });
   opts.addEventListener('change', function(){ if (step === 1) next.hidden = !recalc(); });
   var file = document.getElementById('photo'), files = document.getElementById('files');
   file.addEventListener('change', function(){ files.textContent = file.files.length ? 'Прикреплено фото: ' + file.files.length : ''; });
@@ -142,12 +150,14 @@
   /* Окно услуги */
   var TODO = '<span class="todo">уточняем</span>';
   var SVC = {
-    polirovka: {t:'Полировка', p:P(9000), q:0, l:'Полировка снимает тонкий повреждённый слой лака. Уходят «паутинка», голограммы после моек и мутность, кузов снова глубоко отражает свет. Чтобы результат держался дольше, после полировки лак защищают керамикой или воском.', s:[['Убирает','паутинку, голограммы, мелкие царапины'],['После','защита керамикой или воском'],['На видео','BMW E34 4.6 после глубокой полировки с керамикой']]},
-    bronplenka: {t:'Бронеплёнка', p:P(15000), q:2, l:'Прозрачная полиуретановая плёнка принимает удар на себя: сколы от камней, песок и реагенты остаются на ней, а не на лаке. Бывает глянцевая и матовая. Можно защитить только зоны риска или всю машину.', s:[['Защищает от','сколов, песка, реагентов'],['Варианты','зоны риска или вся машина'],['На фото','Porsche Cayenne: клеим прозрачную плёнку на перед']]},
-    himchistka: {t:'Химчистка и реставрация', p:P(6000), q:1, l:'Чистим сиденья, потолок, ковры и пластик, выводим пятна и запахи. Если кожа потёрлась или треснула, восстанавливаем её или перешиваем салон целиком. Примеры в блоке «До и после», вкладка «Салон».', s:[['Химчистка',P(6000)],['Перешив салона',P(35000)],['Восстановление пластика',P(10000)]]},
-    tonirovka: {t:'Тонировка', p:P(5000), q:3, l:'Плёнка на стёкла: в салоне меньше солнца и бликов, больше приватности. Плёнку подбираем по светопропускаемости. Тонируем и оптику: фары и задние фонари.', s:[['Стёкла','задняя полусфера, боковые, лобовое'],['Оптика','фары и задние фонари'],['На фото','Mercedes S-класс в нашей студии']]},
-    poliuretan: {t:'Цветной полиуретан', p:P(15000), q:9, l:'Цветная полиуретановая плёнка меняет цвет машины и защищает лак от сколов и песка так же, как прозрачная бронеплёнка. Заводская краска остаётся под ней нетронутой.', s:[['На фото','BMW G20 целиком в цветном полиуретане VEGA PPF, сверху керамика'],['Ещё пример','Mercedes E-класс на первом экране']]},
-    shumka: {t:'Шумоизоляция', p:P(15000), q:6, l:'Снимаем обшивку и сиденья, проклеиваем металл виброизоляцией и сверху шумопоглотителем. Делаем пол, арки, двери и багажник, можно по отдельности. После сборки в салоне заметно тише.', s:[['Зоны','пол, арки, двери, багажник'],['На фото','Mazda 3 в работе, Infiniti QX в «До и после»']]}
+    moyka: {t:'Мойка', p:P(1100), q:0, l:'Двухфазная и трёхфазная мойка кузова с ковриками и комплексы — от «Премиум» до сезонного. Дополнительно моем двигатель и днище, сушим кузов турбосушкой, убираем битум, смолу и следы насекомых, чистим диски и черним резину. Моем и мотоциклы.', s:[['Двухфазная мойка',P(1100)],['Трёхфазная мойка',P(1900)],['Комплексы',P(2400)],['Мотоциклы',P(1000)]]},
+    polirovka: {t:'Полировка и керамика', p:P(12000), q:1, l:'Полировка убирает мелкие царапины, следы от моек и мутность — лак снова глубокий и блестящий. Керамика сверху закрепляет результат: грязь хуже прилипает, машину проще мыть, блеск держится дольше.', s:[['Глянцевая полировка',P(12000)],['Глубокая полировка',P(25000)],['Керамика',P(5000)],['На видео','BMW E34 4.6 после полировки и керамики']]},
+    bronplenka: {t:'Бронеплёнка', p:P(15000), q:5, l:'Прозрачная плёнка, которую почти не видно на кузове. Сколы от камней, песок и реагенты достаются ей, а лак под ней остаётся целым. Можно оклеить только зоны риска — капот, бампер, фары, зеркала — или всю машину.', s:[['Защищает от','сколов, песка, реагентов'],['Варианты','зоны риска или вся машина'],['На фото','Porsche Cayenne: оклейка передней части']]},
+    poliuretan: {t:'Цветной полиуретан', p:P(15000), q:6, l:'Меняем цвет машины плёнкой, которая защищает лак так же, как прозрачная бронеплёнка. Заводская краска остаётся под ней нетронутой, а когда захочется вернуть цвет, плёнку можно снять.', s:[['На фото','BMW G20 целиком в цветном полиуретане'],['Ещё пример','Mercedes E-класс на первом экране']]},
+    himchistka: {t:'Химчистка и уход за салоном', p:P(4000), q:3, l:'Чистим сиденья, потолок, пол, двери и багажник, выводим пятна и неприятные запахи — садиться в машину снова приятно. Бережно чистим кожу и ухаживаем за ней кондиционером или бальзамом. Потёртую кожу восстанавливаем. Примеры — в «До и после», вкладка «Салон».', s:[['Экспресс-химчистка',P(4000)],['Комплексная химчистка',P(12000)],['Химчистка потолка',P(3000)],['Реставрация кожи','оценим по фото']]},
+    tonirovka: {t:'Тонировка', p:P(5000), q:7, l:'В салоне меньше солнца и бликов, вам — больше приватности, а обивка меньше выгорает. Плёнку подбираем с нужной светопропускаемостью. Тонируем и оптику: фары и задние фонари.', s:[['Стёкла','задняя полусфера, боковые, лобовое'],['Оптика','фары и задние фонари'],['На фото','Mercedes S-класс в нашей студии']]},
+    salon: {t:'Перешив и стайлинг салона', p:P(15000), q:10, l:'Делаем салон таким, каким вы его задумали: перешиваем сиденья, руль и потолок, ставим звёздное небо и контурную подсветку, отделываем детали под карбон или дерево.', s:[['Звёздное небо',P(20000)],['Контурная подсветка',P(15000)],['Перешив салона',P(35000)]],
+      g:[['star2','Звёздное небо вокруг панорамной крыши'],['star1','Звёздное небо в потолке над задними сиденьями']]}
   };
   var dlg = document.getElementById('svcDlg'), cur = null;
   function openSvc(row){
@@ -158,6 +168,12 @@
     var dp = document.getElementById('dlgPic'); dp.innerHTML = row.querySelector('.pic').innerHTML;
     var dv = dp.querySelector('video'); if (dv) { dv.removeAttribute('data-lazyplay'); if (!reduce) { dv.preload = 'auto'; dv.play().catch(function(){}); } }
     document.getElementById('dlgSpec').innerHTML = d.s.map(function(x){ return '<div class="groove-b"><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('');
+    var old = dlg.querySelector('.dlg-gal'); if (old) old.remove();
+    if (d.g) {
+      var gw = document.createElement('div'); gw.className = 'dlg-gal';
+      gw.innerHTML = '<p>Наши работы</p>' + d.g.map(function(x){ return '<button class="sky-ph" type="button" data-lb="svc" data-src="img/' + x[0] + '.jpg" data-cap="' + x[1] + '" aria-label="Открыть фото: ' + x[1] + '"><img src="img/' + x[0] + '.jpg" alt="' + x[1] + '" loading="lazy"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.3 15.3 20 20M10.5 7.5v6M7.5 10.5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button>'; }).join('');
+      document.getElementById('dlgSpec').after(gw);
+    }
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
   function closeSvc(){ if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
@@ -310,22 +326,233 @@
 
   /* До и после: вкладки Кузов / Салон / Мотор и шумка */
   var chips = document.querySelectorAll('.wchips button'), cases = document.querySelectorAll('#raboty .case');
-  var wMore = document.getElementById('wMore');
+  /* ===== Карусель-витрина: главная карточка крупно по центру, соседние меньше и темнее ===== */
+  function makeCF(root, cfg){
+    var view = root.querySelector('.cf-view'), track = root.querySelector('.cf-track'), act = 0, swiped = false;
+    var live = function(){ return !cfg.active || cfg.active(); };
+    var all = [].slice.call(track.children);
+    var ARW = function(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+    var nav = document.createElement('div'); nav.className = 'cf-nav';
+    nav.innerHTML = '<button class="cf-arr" type="button" aria-label="Предыдущая">' + ARW('M15 5l-7 7 7 7') + '</button><div class="cf-dots"></div><button class="cf-arr" type="button" aria-label="Следующая">' + ARW('M9 5l7 7-7 7') + '</button>';
+    root.appendChild(nav);
+    var prev = nav.children[0], dots = nav.children[1], next = nav.children[2];
+    if (cfg.cap) root.insertBefore(cfg.cap, nav);
+    function vis(){ return all.filter(function(c){ return !c.hidden; }); }
+    function buildDots(){
+      dots.innerHTML = '';
+      var v = vis();
+      v.forEach(function(c, k){
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', (k + 1) + ' из ' + v.length); b.innerHTML = '<i></i>';
+        b.addEventListener('click', function(){ go(k); }); dots.appendChild(b);
+      });
+    }
+    function layout(){
+      if (!live()) {
+        all.forEach(function(c){ c.classList.remove('on'); c.style.width = ''; c.style.height = ''; c.removeAttribute('inert'); });
+        track.style.transform = ''; track.style.gap = ''; view.style.height = ''; nav.hidden = true;
+        if (cfg.cap) cfg.cap.hidden = true;
+        if (cfg.change) cfg.change(null); return;
+      }
+      nav.hidden = false; if (cfg.cap) cfg.cap.hidden = false;
+      var v = vis(), W = view.clientWidth, s = cfg.size(W), x = 0;
+      v.forEach(function(c, k){
+        var on = k === act;
+        c.classList.toggle('on', on);
+        c.style.width = (on ? s.wa : s.wn) + 'px';
+        c.style.height = (on ? s.ha : s.hn) + 'px';
+        if (on) c.removeAttribute('inert'); else c.setAttribute('inert', '');
+        if (k < act) x += s.wn + s.gap;
+      });
+      track.style.gap = s.gap + 'px';
+      view.style.height = (s.ha + 36) + 'px';
+      /* в начале и в конце не оставляем пустоту: первая карточка встаёт к краю колонки */
+      var wr = root.closest('.wrap'), pad = wr ? parseFloat(getComputedStyle(wr).paddingLeft) || 0 : 0;
+      var T = (v.length - 1) * (s.wn + s.gap) + s.wa, tx = W / 2 - x - s.wa / 2;
+      if (T + 2 * pad <= W) tx = (W - T) / 2; else tx = Math.min(pad, Math.max(W - pad - T, tx));
+      view.classList.toggle('at-start', tx >= pad - 1);
+      view.classList.toggle('at-end', tx <= W - pad - T + 1);
+      track.style.transform = 'translateX(' + Math.round(tx) + 'px)';
+      prev.disabled = act === 0; next.disabled = act === v.length - 1;
+      [].forEach.call(dots.children, function(d, k){ d.classList.toggle('on', k === act); });
+      if (cfg.change) cfg.change(v[act], act, v.length);
+    }
+    function go(k){ act = Math.max(0, Math.min(vis().length - 1, k)); layout(); }
+    prev.addEventListener('click', function(){ go(act - 1); });
+    next.addEventListener('click', function(){ go(act + 1); });
+    /* нажали на соседнюю карточку: она становится главной, ничего не открываем */
+    track.addEventListener('click', function(e){
+      if (!live()) return;
+      var c = e.target.closest('.cf-track > *');
+      if (swiped) { e.stopPropagation(); e.preventDefault(); swiped = false; return; }
+      if (c && !c.classList.contains('on')) { e.stopPropagation(); e.preventDefault(); go(vis().indexOf(c)); }
+    }, true);
+    /* соседние карточки неактивны (inert), поэтому клики по ним ловим на дорожке */
+    view.addEventListener('click', function(e){
+      if (!live() || e.target.closest('.cf-track > .on')) return;
+      var r = e.clientX, v = vis(), best = -1, bd = 1e9;
+      v.forEach(function(c, k){ var b = c.getBoundingClientRect(); var d = Math.abs((b.left + b.right) / 2 - r); if (d < bd) { bd = d; best = k; } });
+      if (swiped) { swiped = false; return; }
+      if (best >= 0 && best !== act) go(best);
+    });
+    /* свайп пальцем и перетаскивание мышью */
+    var sx = null, sy = null;
+    view.addEventListener('pointerdown', function(e){ if (!live() || e.target.closest('input[type=range], .seg')) { sx = null; return; } sx = e.clientX; sy = e.clientY; });
+    view.addEventListener('pointerup', function(e){
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; go(act + (dx < 0 ? 1 : -1)); setTimeout(function(){ swiped = false; }, 60); }
+    });
+    view.addEventListener('pointercancel', function(){ sx = null; });
+    root.addEventListener('keydown', function(e){
+      if (!live() || e.target.matches('input[type=range]')) return;
+      if (e.key === 'ArrowLeft') go(act - 1); else if (e.key === 'ArrowRight') go(act + 1);
+    });
+    var rw = 0; window.addEventListener('resize', function(){ if (view.clientWidth !== rw) { rw = view.clientWidth; layout(); } });
+    if (cfg.mq && cfg.mq.addEventListener) cfg.mq.addEventListener('change', layout);
+    buildDots(); layout(); rw = view.clientWidth;
+    return { reset: function(){ act = 0; buildDots(); layout(); }, go: go };
+  }
+
+  /* Услуги: на телефоне карусель, на планшете и компьютере строки. Видео полировки играет, когда его видно */
+  var cfSvc = document.querySelector('.cf-svc');
+  if (cfSvc) {
+    var svcIn = false, svcAct = null, svcMQ = window.matchMedia('(max-width:599px)');
+    var svcVideo = function(){ cfSvc.querySelectorAll('video').forEach(function(v){
+      var row = v.closest('.svc-row'), go = !reduce && (svcMQ.matches ? (svcIn && row === svcAct) : v._seen);
+      if (go) { v.preload = 'auto'; v.play().catch(function(){}); } else v.pause();
+    }); };
+    if ('IntersectionObserver' in window) {
+      var svcVIO = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target._seen = e.isIntersecting; }); svcVideo(); }, {threshold: .35});
+      cfSvc.querySelectorAll('video').forEach(function(v){ svcVIO.observe(v); });
+    }
+    makeCF(cfSvc, {
+      active: function(){ return svcMQ.matches; }, mq: svcMQ,
+      size: function(W){
+        /* высота = фото 4:3 + панель с текстом */
+        var wa, ih = W < 600 ? 196 : 206, ha;
+        if (W < 600) { wa = Math.round(Math.min(W * .8, 340)); ha = Math.round(wa * .75) + ih; return {wa: wa, ha: ha, wn: Math.round(wa * .42), hn: Math.round(ha * .78), gap: 8}; }
+        wa = W < 1000 ? 360 : 400; ha = Math.round(wa * .75) + ih;
+        return {wa: wa, ha: ha, wn: W < 1000 ? 150 : 170, hn: Math.round(ha * .78), gap: W < 1000 ? 10 : 12};
+      },
+      change: function(c){ svcAct = c; svcVideo(); }
+    });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ svcIn = es[0].isIntersecting; svcVideo(); }, {threshold: .2}).observe(cfSvc);
+  }
+
+  /* До и после: вкладки Кузов / Салон / Мотор и шумка, внутри карусель */
+  var chips = document.querySelectorAll('.wchips button'), cases = document.querySelectorAll('#raboty .case');
+  var cfCasesRoot = document.querySelector('.cf-cases'), cfCases = null, casesMQ = window.matchMedia('(max-width:599px)'), curCat = 'kuzov';
+  if (cfCasesRoot) {
+    var cap = document.createElement('div'); cap.className = 'cf-cap'; cap.setAttribute('aria-live', 'polite');
+    cap.innerHTML = '<span class="cf-num"></span><h3></h3><p></p>';
+    cfCases = makeCF(cfCasesRoot, {
+      cap: cap, active: function(){ return casesMQ.matches; }, mq: casesMQ,
+      size: function(W){
+        var wa, r = 8 / 9;
+        if (W < 600) { wa = Math.round(W * .84); return {wa: wa, ha: Math.round(wa * r), wn: Math.round(wa * .3), hn: Math.round(wa * r * .8), gap: 8}; }
+        wa = Math.min(620, Math.round(W * .56)); return {wa: wa, ha: Math.round(wa * r), wn: Math.round(wa * .28), hn: Math.round(wa * r * .8), gap: 12};
+      },
+      change: function(c, k, n){
+        if (!c) return;
+        cap.querySelector('.cf-num').textContent = (k + 1) + ' / ' + n;
+        cap.querySelector('h3').textContent = c.querySelector('h3').textContent;
+        cap.querySelector('p').textContent = (c.querySelector('.cap') || {textContent: ''}).textContent;
+      }
+    });
+  }
+  /* На телефоне все работы вкладки в карусели; на планшете и компьютере сетка: 4 или 6 штук и кнопка «Показать ещё» */
   function setCat(c){
+    curCat = c;
     chips.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.cat === c ? 'true' : 'false'); });
     var lim = window.matchMedia('(min-width:900px)').matches ? 6 : 4, k = 0, extra = 0, total = 0;
     cases.forEach(function(el){ if (el.dataset.cat === c) total++; });
-    if (total <= lim + 1) lim = total;
-    cases.forEach(function(el){
-      var inCat = el.dataset.cat === c; if (inCat) k++;
-      el.hidden = !inCat || k > lim; if (inCat && k > lim) extra++;
-    });
-    wMore.hidden = !extra; wMore.dataset.cat = c; wMore.textContent = 'Показать ещё ' + extra;
+    if (casesMQ.matches || total <= lim + 1) lim = total;
+    cases.forEach(function(el){ var inCat = el.dataset.cat === c; if (inCat) k++; el.hidden = !inCat || k > lim; if (inCat && k > lim) extra++; });
+    var wm = document.getElementById('wMore'); if (wm) { wm.hidden = !extra; wm.textContent = 'Показать ещё ' + extra; }
+    if (cfCases) cfCases.reset();
   }
-  wMore.addEventListener('click', function(){
-    cases.forEach(function(el){ if (el.dataset.cat === wMore.dataset.cat) el.hidden = false; });
-    wMore.hidden = true;
-  });
+  (function(){
+    var wm = document.getElementById('wMore'); if (!wm) return;
+    wm.addEventListener('click', function(){ cases.forEach(function(el){ if (el.dataset.cat === curCat) el.hidden = false; }); wm.hidden = true; if (cfCases) cfCases.reset(); });
+    if (casesMQ.addEventListener) casesMQ.addEventListener('change', function(){ setCat(curCat); });
+  })();
+
+  /* ===== Меню ===== */
+  var menu = document.getElementById('menu'), burger = document.querySelector('.burger');
+  if (menu && burger) {
+    var setMenu = function(open){
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.querySelector('.bt').textContent = open ? 'Закрыть' : 'Меню';
+      if (open) {
+        var tb = document.querySelector('.top'); if (tb) menu.style.top = Math.max(0, Math.round(tb.getBoundingClientRect().bottom)) + 'px';
+        menu.hidden = false; document.documentElement.classList.add('menu-open');
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ menu.classList.add('open'); }); });
+      } else {
+        menu.classList.remove('open'); document.documentElement.classList.remove('menu-open');
+        setTimeout(function(){ if (!menu.classList.contains('open')) menu.hidden = true; }, 320);
+      }
+    };
+    burger.addEventListener('click', function(){ setMenu(burger.getAttribute('aria-expanded') !== 'true'); });
+    var topLogo = document.querySelector('.top a[href="#top"]');
+    if (topLogo) topLogo.addEventListener('click', function(){ if (burger.getAttribute('aria-expanded') === 'true') setMenu(false); });
+    window.addEventListener('resize', function(){ if (menu.classList.contains('open')) { var tb = document.querySelector('.top'); if (tb) menu.style.top = Math.max(0, Math.round(tb.getBoundingClientRect().bottom)) + 'px'; } });
+    menu.addEventListener('click', function(e){ if (e.target.closest('.menu-list a')) setMenu(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && menu.classList.contains('open')) setMenu(false); });
+    /* подсвечиваем раздел, который сейчас на экране */
+    var mLinks = [].slice.call(menu.querySelectorAll('.menu-list a'));
+    var mSecs = mLinks.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+    if ('IntersectionObserver' in window) {
+      var spy = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if (e.isIntersecting) { var k = mSecs.indexOf(e.target); mLinks.forEach(function(a, n){ a.classList.toggle('cur', n === k); }); } });
+      }, {rootMargin: '-45% 0px -50% 0px'});
+      mSecs.forEach(function(s){ if (s) spy.observe(s); });
+    }
+  }
+
+  /* ===== Фото на весь экран (примеры звёздного неба) ===== */
+  var lb = document.getElementById('lbDlg');
+  if (lb) {
+    var lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap'), lbNum = document.getElementById('lbNum'), lbSet = [], lbI = 0;
+    var lbShow = function(k){
+      lbI = (k + lbSet.length) % lbSet.length; var b = lbSet[lbI];
+      lbImg.src = b.dataset.src; lbImg.alt = b.dataset.cap; lbCap.textContent = b.dataset.cap;
+      lbNum.textContent = lbSet.length > 1 ? (lbI + 1) + ' / ' + lbSet.length : '';
+      lb.classList.toggle('single', lbSet.length < 2);
+    };
+    document.addEventListener('click', function(e){
+      var b = e.target.closest('[data-lb]'); if (!b) return;
+      lbSet = [].slice.call(document.querySelectorAll('[data-lb="' + b.dataset.lb + '"]'));
+      lbShow(lbSet.indexOf(b));
+      if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+    });
+    var lbClose = function(){ if (lb.close) lb.close(); else lb.removeAttribute('open'); };
+    lb.querySelector('.lb-x').addEventListener('click', lbClose);
+    lb.querySelector('.prev').addEventListener('click', function(){ lbShow(lbI - 1); });
+    lb.querySelector('.next').addEventListener('click', function(){ lbShow(lbI + 1); });
+    lb.addEventListener('click', function(e){ if (e.target === lb) lbClose(); });
+    lb.addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft') lbShow(lbI - 1); else if (e.key === 'ArrowRight') lbShow(lbI + 1); });
+    var lx = null;
+    lb.addEventListener('touchstart', function(e){ lx = e.touches[0].clientX; }, {passive: true});
+    lb.addEventListener('touchend', function(e){ if (lx === null) return; var dx = e.changedTouches[0].clientX - lx; if (Math.abs(dx) > 40) lbShow(lbI + (dx < 0 ? 1 : -1)); lx = null; }, {passive: true});
+  }
+
+  /* ===== Карта: Яндекс Карты, грузятся, когда блок контактов близко ===== */
+  var mapBox = document.getElementById('aeMapBox');
+  if (mapBox) {
+    var loadMap = function(){
+      if (loadMap.done) return; loadMap.done = true;
+      var f = document.createElement('iframe');
+      f.src = 'https://yandex.ru/map-widget/v1/?ll=30.293096%2C60.067030&z=16&pt=30.293096%2C60.067030%2Cpm2rdm';
+      f.title = 'Карта: AE Tuning, Выборгское шоссе, 200Б';
+      f.setAttribute('allowfullscreen', '');
+      f.addEventListener('load', function(){ mapBox.classList.add('ready'); });
+      document.getElementById('aeMap').appendChild(f);
+    };
+    if ('IntersectionObserver' in window) {
+      var mio = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { loadMap(); mio.disconnect(); } }, {rootMargin: '1400px 0px'});
+      mio.observe(mapBox);
+    } else loadMap();
+  }
   chips.forEach(function(b){ b.addEventListener('click', function(){ setCat(b.dataset.cat); }); });
   setCat('kuzov');
   document.querySelectorAll('[data-calc]').forEach(function(a){
@@ -358,8 +585,8 @@
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       g2.setTransform(dpr, 0, 0, dpr, 0, 0);
       stars = [];
-      var n = Math.min(260, Math.round(W * H / 7000));
-      for (var i = 0; i < n; i++) stars.push({x: Math.random() * W, y: Math.random() * H, r: .35 + Math.random() * 1.05, p: Math.random() * 6.283, s: .5 + Math.random() * 1.9, b: .3 + Math.random() * .7});
+      var n = Math.min(520, Math.round(W * H / 2400));
+      for (var i = 0; i < n; i++) stars.push({x: Math.random() * W, y: Math.random() * H, r: Math.random() < .07 ? 1.1 + Math.random() * .8 : .25 + Math.random() * .75, p: Math.random() * 6.283, s: .5 + Math.random() * 1.9, b: .3 + Math.random() * .7});
       if (!skyOn) drawSky(0, 0);
     };
     var addShot = function(){
@@ -375,6 +602,7 @@
         var s = stars[i];
         g2.globalAlpha = s.b * (.5 + .5 * Math.sin(tt * s.s + s.p));
         g2.beginPath(); g2.arc(s.x, s.y, s.r, 0, 6.283); g2.fill();
+        if (s.r > 1) { g2.globalAlpha *= .18; g2.beginPath(); g2.arc(s.x, s.y, s.r * 3.2, 0, 6.283); g2.fill(); }
       }
       g2.globalAlpha = 1;
       for (var j = shots.length - 1; j >= 0; j--) {
@@ -396,7 +624,7 @@
       if (!skyOn) return;
       var dt = last ? Math.min((ts - last) / 1000, .05) : 0; last = ts;
       if (!nextShot) nextShot = ts + 700;
-      if (ts > nextShot) { addShot(); nextShot = ts + 1600 + Math.random() * 3400; }
+      if (ts > nextShot) { addShot(); nextShot = ts + 1100 + Math.random() * 2600; }
       drawSky(ts, dt);
       requestAnimationFrame(tick);
     };
@@ -410,6 +638,48 @@
     }
   }
 
+  })();
+
+
+  /* Все услуги и цены: цены по классу машины */
+  (function(){
+    var sw = document.querySelector('.cls-sw'); if (!sw) return;
+    var set = function(c){
+      sw.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', +b.dataset.c === c ? 'true' : 'false'); });
+      document.querySelectorAll('.cp').forEach(function(el){ el.innerHTML = fmt(+el.dataset.p.split(',')[c]); });
+    };
+    sw.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) set(+b.dataset.c); });
+    window.aeSetCls = set;
+  })();
+
+  /* Отзывы: лента медленно и непрерывно едет по кругу. Пальцем можно листать, потом лента продолжает сама */
+  (function(){
+    var row = document.querySelector('.rv-row'); if (!row || reduce) return;
+    var orig = [].slice.call(row.children);
+    orig.forEach(function(c){ var k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.setAttribute('inert', ''); k.classList.add('rv-clone'); k.querySelectorAll('[data-lb]').forEach(function(x){ x.removeAttribute('data-lb'); }); row.appendChild(k); });
+    var lbBox = document.getElementById('lbDlg');
+    var pos = 0, last = null, pause = 0, vis = true, SPEED = 0.032;
+    var half = function(){ var a = row.children[orig.length]; return a ? a.offsetLeft - row.children[0].offsetLeft : 0; };
+    var hold = function(ms){ pause = Math.max(pause, performance.now() + ms); };
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function(ev){ row.addEventListener(ev, function(){ hold(3500); }, {passive: true}); });
+    row.addEventListener('touchend', function(){ hold(2500); }, {passive: true});
+    row.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') pause = Infinity; });
+    row.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') { pause = 0; hold(400); } });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis = es[0].isIntersecting; }).observe(row);
+    (function tick(ts){
+      if (last !== null) {
+        var H = half();
+        if (ts > pause && vis && H > 0 && !(lbBox && lbBox.open)) {
+          pos += (ts - last) * SPEED;
+          if (pos >= H) pos -= H;
+          row.scrollLeft = pos;
+        } else {
+          pos = row.scrollLeft;
+          if (H > 0 && pos >= H) { pos -= H; row.scrollLeft = pos; }
+        }
+      }
+      last = ts; requestAnimationFrame(tick);
+    })(performance.now());
   })();
 
   /* Не оставляем одно слово на последней строке абзаца */
