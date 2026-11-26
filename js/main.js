@@ -121,7 +121,7 @@
   /* Класс машины: выбрали и сразу дальше. Услуги можно отметить несколько, поэтому там кнопка «Получить расчёт» */
   document.querySelectorAll('input[name=cls]').forEach(function(r){
     r.addEventListener('click', function(){ setTimeout(function(){ if (step === 0) show(1); }, 260); });
-    r.addEventListener('change', function(){ qPrices(); recalc(); if (window.aeSetCls) window.aeSetCls(+r.value - 1); });
+    r.addEventListener('change', function(){ qPrices(); recalc(); });
   });
   opts.addEventListener('change', function(){ if (step === 1) next.hidden = !recalc(); });
   var file = document.getElementById('photo'), files = document.getElementById('files');
@@ -641,15 +641,30 @@
   })();
 
 
-  /* Все услуги и цены: цены по классу машины */
+  /* Все услуги и цены: стоимость по классам машины в отдельном окне. Таблица собирается из строк группы с data-p */
   (function(){
-    var sw = document.querySelector('.cls-sw'); if (!sw) return;
-    var set = function(c){
-      sw.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', +b.dataset.c === c ? 'true' : 'false'); });
-      document.querySelectorAll('.cp').forEach(function(el){ el.innerHTML = fmt(+el.dataset.p.split(',')[c]); });
+    var cd = document.getElementById('clsDlg'); if (!cd) return;
+    var names = ['седан, хэтчбек, купе', 'кроссовер', 'внедорожник', 'микроавтобус'];
+    var head = '<colgroup><col><col class="c"><col class="c"><col class="c"><col class="c"></colgroup><thead><tr><th scope="col">Услуга</th>' +
+      names.map(function(n, k){ return '<th scope="col">' + (k + 1) + ' класс: ' + n + '</th>'; }).join('') + '</tr></thead>';
+    var openCls = function(tile){
+      var rows = '', sub = '';
+      tile.querySelectorAll('li').forEach(function(li){
+        if (li.classList.contains('gsub')) { sub = li.textContent; return; }
+        if (!li.dataset.p) return;
+        if (sub) { rows += '<tr class="sub"><th colspan="5" scope="colgroup">' + sub + '</th></tr>'; sub = ''; }
+        rows += '<tr><th scope="row">' + li.firstElementChild.innerHTML + '</th>' +
+          li.dataset.p.split(',').map(function(v, k){ return '<td data-c="' + (k + 1) + '">' + fmt(+v) + '</td>'; }).join('') + '</tr>';
+      });
+      document.getElementById('clsTitle').textContent = tile.querySelector('.gname').textContent + ': стоимость по классам';
+      document.getElementById('clsBody').innerHTML = '<table class="ptab">' + head + '<tbody>' + rows + '</tbody></table>';
+      if (cd.showModal) cd.showModal(); else cd.setAttribute('open', '');
+      cd.querySelector('.in').scrollTop = 0;
     };
-    sw.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) set(+b.dataset.c); });
-    window.aeSetCls = set;
+    var closeCls = function(){ if (cd.close) cd.close(); else cd.removeAttribute('open'); };
+    document.querySelectorAll('.cls-open').forEach(function(b){ b.addEventListener('click', function(){ openCls(b.closest('.gtile')); }); });
+    document.getElementById('clsClose').addEventListener('click', closeCls);
+    cd.addEventListener('click', function(e){ if (e.target === cd) closeCls(); });
   })();
 
   /* Отзывы: лента медленно и непрерывно едет по кругу. Пальцем можно листать, потом лента продолжает сама */
