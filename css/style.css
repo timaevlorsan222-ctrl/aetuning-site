@@ -1473,3 +1473,5 @@ html[data-hv="1"] .hero h1,html[data-hv="1"] .hero .lead{text-shadow:0 2px 22px 
 /* Кнопка после отправки заявки: неактивна, но читается */
 .btn:disabled{cursor:default;opacity:1}
 .btn-metal:disabled{color:#3d4248;filter:saturate(.5) brightness(.82)}
+/* Отзывы: текст отзыва в карточке */
+.rv-text{margin:0;font-size:14.5px;line-height:1.55;color:#d9dde1;overflow-wrap:anywhere}
