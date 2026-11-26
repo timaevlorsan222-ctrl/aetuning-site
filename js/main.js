@@ -696,7 +696,14 @@
   (function(){
     var row = document.querySelector('.rv-row'); if (!row || reduce) return;
     var orig = [].slice.call(row.children);
-    orig.forEach(function(c){ var k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.setAttribute('inert', ''); k.classList.add('rv-clone'); k.querySelectorAll('[data-lb]').forEach(function(x){ x.removeAttribute('data-lb'); }); row.appendChild(k); });
+    /* Копии карточек нужны только для непрерывной ленты: они скрыты от клавиатуры и экранных читалок, а нажатие на фото в копии открывает фото исходной карточки */
+    orig.forEach(function(c){
+      var k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.classList.add('rv-clone');
+      k.querySelectorAll('a, button').forEach(function(x){ x.tabIndex = -1; });
+      var src = c.querySelectorAll('[data-lb]');
+      k.querySelectorAll('[data-lb]').forEach(function(x, n){ x.removeAttribute('data-lb'); x.addEventListener('click', function(){ if (src[n]) src[n].click(); }); });
+      row.appendChild(k);
+    });
     var lbBox = document.getElementById('lbDlg');
     var pos = 0, last = null, pause = 0, vis = true, SPEED = 0.032;
     var half = function(){ var a = row.children[orig.length]; return a ? a.offsetLeft - row.children[0].offsetLeft : 0; };
