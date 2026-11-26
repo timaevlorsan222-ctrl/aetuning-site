@@ -126,13 +126,55 @@
   opts.addEventListener('change', function(){ if (step === 1) next.hidden = !recalc(); });
   var file = document.getElementById('photo'), files = document.getElementById('files');
   file.addEventListener('change', function(){ files.textContent = file.files.length ? 'Прикреплено фото: ' + file.files.length : ''; });
+  /* Заявка уходит в send.php: он записывает её на сервере и уведомляет студию. На тестовом адресе github.io сервера нет, поэтому там заявка не отправляется */
+  var quizStart = Date.now(), sending = false, sent = false, MAXF = 5, MAXMB = 8;
+  var sendLabel = send.textContent;
   document.getElementById('quiz').addEventListener('submit', function(e){
     e.preventDefault();
+    if (sending || sent) return;
     var tel = document.getElementById('tel').value.trim(), ok = document.getElementById('ok').checked;
-    if (!tel) return warn('Укажите телефон, чтобы мы могли связаться.');
+    if (tel.replace(/\D/g, '').length < 10) return warn('Укажите телефон с кодом, чтобы мы могли связаться.');
     if (!ok) return warn('Отметьте согласие на обработку персональных данных.');
-    msg.className = 'qmsg on done';
-    msg.textContent = 'Это прототип: заявка никуда не отправлена. В рабочей версии она сохранится на сервере и придёт уведомлением в Telegram студии.';
+    var fl = [].slice.call(file.files);
+    if (fl.length > MAXF) return warn('Можно прикрепить не больше ' + MAXF + ' фото.');
+    if (fl.some(function(f){ return f.size > MAXMB * 1048576; })) return warn('Каждое фото должно быть не больше ' + MAXMB + ' МБ.');
+    var cls = document.querySelector('input[name=cls]:checked'), via = document.querySelector('input[name=via]:checked');
+    var svc = [], total = 0;
+    opts.querySelectorAll('input:checked').forEach(function(c){ var it = items[+c.value], pr = qPrice(it); total += pr; svc.push(it[0] + ' — от ' + pr + ' ₽'); });
+    var fd = new FormData();
+    fd.append('cls', cls ? cls.value : '');
+    fd.append('cls_name', cls ? cls.parentNode.querySelector('label span').textContent : '');
+    fd.append('services', svc.join('\n'));
+    fd.append('sum', String(total));
+    fd.append('car', document.getElementById('car').value.trim());
+    fd.append('tel', tel);
+    fd.append('via', via ? via.value : '');
+    fd.append('consent', '1');
+    fd.append('site', document.getElementById('hp').value);
+    fd.append('t', String(Math.round((Date.now() - quizStart) / 1000)));
+    fl.forEach(function(f){ fd.append('photo[]', f, f.name); });
+    if (/(^|\.)github\.io$/.test(location.hostname)) {
+      msg.className = 'qmsg on done';
+      msg.textContent = 'Это тестовая версия сайта: заявка не отправлена. На рабочем сайте она придёт в студию.';
+      return;
+    }
+    var fail = function(){
+      msg.className = 'qmsg on';
+      msg.textContent = 'Не получилось отправить заявку. Позвоните нам или напишите в WhatsApp или Telegram.';
+    };
+    sending = true; send.disabled = true; send.textContent = 'Отправляем…';
+    msg.className = 'qmsg'; msg.textContent = '';
+    fetch('send.php', {method: 'POST', body: fd})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.ok) {
+          sent = true;
+          msg.className = 'qmsg on done';
+          msg.textContent = 'Заявка отправлена. Свяжемся с вами тем способом, который вы выбрали.';
+        } else fail();
+      })
+      .catch(fail)
+      .then(function(){ sending = false; send.disabled = sent; send.textContent = sent ? 'Заявка отправлена' : sendLabel; });
   });
 
   /* Полоса света один раз проходит по первому блоку и исчезает */
@@ -264,7 +306,7 @@
     })();
   }
 
-  /* Первый экран: машины сменяют друг друга, в подписи модель и работа */
+  /* Первый экран: машины сменяют друг друга */
   (function(){
     var box = document.getElementById('heroShow'); if (!box) return;
     var slides = box.querySelectorAll('.hs'), dots = box.querySelectorAll('.hs-dots button'), cur = 0, timer = null, vis = true, DUR = 6000;
@@ -536,23 +578,6 @@
     lb.addEventListener('touchend', function(e){ if (lx === null) return; var dx = e.changedTouches[0].clientX - lx; if (Math.abs(dx) > 40) lbShow(lbI + (dx < 0 ? 1 : -1)); lx = null; }, {passive: true});
   }
 
-  /* ===== Карта: Яндекс Карты, грузятся, когда блок контактов близко ===== */
-  var mapBox = document.getElementById('aeMapBox');
-  if (mapBox) {
-    var loadMap = function(){
-      if (loadMap.done) return; loadMap.done = true;
-      var f = document.createElement('iframe');
-      f.src = 'https://yandex.ru/map-widget/v1/?ll=30.293096%2C60.067030&z=16&pt=30.293096%2C60.067030%2Cpm2rdm';
-      f.title = 'Карта: AE Tuning, Выборгское шоссе, 200Б';
-      f.setAttribute('allowfullscreen', '');
-      f.addEventListener('load', function(){ mapBox.classList.add('ready'); });
-      document.getElementById('aeMap').appendChild(f);
-    };
-    if ('IntersectionObserver' in window) {
-      var mio = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { loadMap(); mio.disconnect(); } }, {rootMargin: '1400px 0px'});
-      mio.observe(mapBox);
-    } else loadMap();
-  }
   chips.forEach(function(b){ b.addEventListener('click', function(){ setCat(b.dataset.cat); }); });
   setCat('kuzov');
   document.querySelectorAll('[data-calc]').forEach(function(a){
