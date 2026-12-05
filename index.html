@@ -6,6 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Детейлинг и тюнинг в Санкт-Петербурге | AE Tuning</title>
 <meta name="description" content="Детейлинг-студия AE Tuning в Парголово: мойка от 1100 ₽, полировка от 12 000 ₽, химчистка от 4000 ₽, бронеплёнка от 15 000 ₽, тонировка, реставрация салона и кузовной ремонт. Выборгское шоссе, 200Б.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#141517">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Детейлинг и тюнинг в Санкт-Петербурге | AE Tuning">
 <meta property="og:description" content="Мойка, полировка, бронеплёнка, химчистка, тонировка и реставрация салона. Выборгское шоссе, 200Б. Цены на сайте.">
@@ -29,6 +34,10 @@
     "addressRegion": "Санкт-Петербург",
     "addressCountry": "RU"
   },
+  "image": "img/og.jpg",
+  "logo": "icon-512.png",
+  "geo": {"@type": "GeoCoordinates", "latitude": 60.06703, "longitude": 30.293096},
+  "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "22:00"}],
   "hasMap": "https://yandex.ru/maps/org/ayetyuning/84785606799",
   "sameAs": ["https://yandex.ru/maps/org/ayetyuning/84785606799", "https://www.instagram.com/aetun1ng", "https://t.me/aetunlng"],
   "priceRange": "от 1100 ₽",
@@ -62,7 +71,7 @@
 
 <link rel="preload" href="fonts/oswald-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/montserrat-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=11270500">
+<link rel="stylesheet" href="css/style.css?v=12060200">
 </head>
 <body class="tex">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -154,9 +163,9 @@
     <h1>Детейлинг и тюнинг <span class="h1-sub">в Санкт-Петербурге</span></h1>
     <div class="hvid" id="heroShow" aria-label="Наши работы">
       <figure class="hs on"><video id="heroVid" autoplay muted loop playsinline preload="auto" poster="img/hero_poster.jpg" aria-label="Mercedes-Benz E-класс в цветном полиуретане у ворот студии на закате"><source src="img/hero.mp4" type="video/mp4"></video></figure>
-      <figure class="hs"><img src="img/e34_34.jpg" alt="Красный BMW E34 4.6 в студии под шестигранными лампами" width="960" height="1280" loading="lazy" decoding="async" style="object-position:50% 62%"></figure>
-      <figure class="hs"><img src="img/g20_34.jpg" alt="BMW 3 серии G20 в цветном защитном полиуретане" width="960" height="1280" loading="lazy" decoding="async" style="object-position:50% 60%"></figure>
-      <figure class="hs"><img src="img/gts_rear.jpg" alt="Оранжевый Porsche Cayenne GTS под шестигранными лампами студии" width="960" height="1280" loading="lazy" decoding="async" style="object-position:50% 58%"></figure>
+      <figure class="hs"><img data-src="img/e34_34.jpg" alt="Красный BMW E34 4.6 в студии под шестигранными лампами" width="960" height="1280" decoding="async" style="object-position:50% 62%"></figure>
+      <figure class="hs"><img data-src="img/g20_34.jpg" alt="BMW 3 серии G20 в цветном защитном полиуретане" width="960" height="1280" decoding="async" style="object-position:50% 60%"></figure>
+      <figure class="hs"><img data-src="img/gts_rear.jpg" alt="Оранжевый Porsche Cayenne GTS под шестигранными лампами студии" width="960" height="1280" decoding="async" style="object-position:50% 58%"></figure>
       <div class="hs-dots"><button type="button" aria-label="Работа 1 из 4"><i></i></button><button type="button" aria-label="Работа 2 из 4"><i></i></button><button type="button" aria-label="Работа 3 из 4"><i></i></button><button type="button" aria-label="Работа 4 из 4"><i></i></button></div>
     </div>
     <p class="lead">Мойка, полировка, бронеплёнка, химчистка, тонировка и реставрация салона — в одной студии на севере Петербурга.</p>
@@ -597,10 +606,10 @@
         <div class="qsteps">
         <div class="qstep">
           <div class="classes" role="radiogroup" aria-label="Класс машины">
-            <div class="opt"><input type="radio" name="cls" id="c1" value="1"><label for="c1"><img class="cls" src="img/car_c1.png" alt="" width="320" height="110"><span>Седан, хэтчбек, купе</span><span>CLA, 3 серия, Camry, <span class="nw">E-класс</span></span></label></div>
-            <div class="opt"><input type="radio" name="cls" id="c2" value="2"><label for="c2"><img class="cls" src="img/car_c3.png" alt="" width="320" height="110"><span>Кроссовер</span><span>X3, GLC, RAV4</span></label></div>
-            <div class="opt"><input type="radio" name="cls" id="c3" value="3"><label for="c3"><img class="cls" src="img/car_c4.png" alt="" width="320" height="110"><span>Внедорожник</span><span>X7, <span class="nw">G-класс</span>, Land Cruiser</span></label></div>
-            <div class="opt"><input type="radio" name="cls" id="c4" value="4"><label for="c4"><img class="cls" src="img/car_c5.png" alt="" width="320" height="110"><span>Микроавтобус</span><span><span class="nw">V-класс</span>, Multivan, Staria</span></label></div>
+            <div class="opt"><input type="radio" name="cls" id="c1" value="1"><label for="c1"><img class="cls" src="img/car_c1.png" alt="" width="320" height="110" loading="lazy" decoding="async"><span>Седан, хэтчбек, купе</span><span>CLA, 3 серия, Camry, <span class="nw">E-класс</span></span></label></div>
+            <div class="opt"><input type="radio" name="cls" id="c2" value="2"><label for="c2"><img class="cls" src="img/car_c3.png" alt="" width="320" height="110" loading="lazy" decoding="async"><span>Кроссовер</span><span>X3, GLC, RAV4</span></label></div>
+            <div class="opt"><input type="radio" name="cls" id="c3" value="3"><label for="c3"><img class="cls" src="img/car_c4.png" alt="" width="320" height="110" loading="lazy" decoding="async"><span>Внедорожник</span><span>X7, <span class="nw">G-класс</span>, Land Cruiser</span></label></div>
+            <div class="opt"><input type="radio" name="cls" id="c4" value="4"><label for="c4"><img class="cls" src="img/car_c5.png" alt="" width="320" height="110" loading="lazy" decoding="async"><span>Микроавтобус</span><span><span class="nw">V-класс</span>, Multivan, Staria</span></label></div>
           </div>
           <p class="qhelp">От размера кузова зависит, сколько уйдёт материала и времени.</p>
         </div>
@@ -811,6 +820,6 @@
   <a class="js-route" href="https://yandex.ru/maps/?rtext=~60.067030%2C30.293096&amp;rtt=auto" target="_blank" rel="noopener"><svg class="pin-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9.5" r="2.4"/></svg>Маршрут</a>
 </nav>
 
-<script src="js/main.js?v=11270500"></script>
+<script src="js/main.js?v=12060200"></script>
 </body>
 </html>
