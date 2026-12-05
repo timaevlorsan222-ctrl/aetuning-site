@@ -310,13 +310,17 @@
   (function(){
     var box = document.getElementById('heroShow'); if (!box) return;
     var slides = box.querySelectorAll('.hs'), dots = box.querySelectorAll('.hs-dots button'), cur = 0, timer = null, vis = true, DUR = 6000;
+    /* Картинки слайдов 2–4 грузятся не вместе с первым экраном: следующая подставляется заранее, пока показан текущий слайд */
+    function prime(s){ var im = s && s.querySelector('img[data-src]'); if (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }
+    var warm = function(){ setTimeout(function(){ prime(slides[1]); }, 1200); };
+    if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm);
     function plan(){ clearTimeout(timer); if (!reduce && vis && !document.hidden) timer = setTimeout(function(){ go(cur + 1); }, DUR); }
     function go(i){
       slides[cur].classList.remove('on'); dots[cur].classList.remove('on');
       cur = (i + slides.length) % slides.length;
       slides[cur].classList.add('on'); void dots[cur].offsetWidth; dots[cur].classList.add('on');
       slides.forEach(function(s, k){ var v = s.querySelector('video'); if (!v) return; if (k === cur && !reduce) { try { v.currentTime = 0; } catch (e) {} v.play().catch(function(){}); } else v.pause(); });
-      var nx = slides[(cur + 1) % slides.length].querySelector('img'); if (nx) nx.loading = 'eager';
+      prime(slides[cur]); prime(slides[(cur + 1) % slides.length]);
       plan();
     }
     dots.forEach(function(d, i){ d.addEventListener('click', function(){ go(i); }); });
