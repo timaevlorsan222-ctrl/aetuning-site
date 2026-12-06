@@ -49,24 +49,6 @@
     });
   }
 
-  /* След протектора */
-  var track = document.getElementById('track');
-  var lines = [document.getElementById('t1'), document.getElementById('t2')];
-  var len = lines[0].getTotalLength();
-  var mask = document.createElementNS('http://www.w3.org/2000/svg','mask'); mask.id = 'tm';
-  var mpath = document.createElementNS('http://www.w3.org/2000/svg','path');
-  mpath.setAttribute('d','M-20 104 C 260 104, 420 26, 700 38 S 1080 100, 1220 78');
-  mpath.setAttribute('fill','none'); mpath.setAttribute('stroke','#fff'); mpath.setAttribute('stroke-width','60');
-  mpath.style.strokeDasharray = len; mpath.style.strokeDashoffset = reduce ? 0 : len;
-  mask.appendChild(mpath); track.insertBefore(mask, track.firstChild);
-  lines.forEach(function(l){ l.setAttribute('mask','url(#tm)'); });
-  function onScroll(){
-    if (reduce) return;
-    var r = track.getBoundingClientRect(), vh = window.innerHeight;
-    var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.7)));
-    mpath.style.strokeDashoffset = len * (1 - p);
-  }
-  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
 
 
   /* Квиз: класс авто, услуги, контакт */
