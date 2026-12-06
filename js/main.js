@@ -559,15 +559,41 @@
   var lb = document.getElementById('lbDlg');
   if (lb) {
     var lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap'), lbNum = document.getElementById('lbNum'), lbSet = [], lbI = 0;
+    var lbSide = document.getElementById('lbSide');
     var lbShow = function(k){
       lbI = (k + lbSet.length) % lbSet.length; var b = lbSet[lbI];
       lbImg.src = b.dataset.src; lbImg.alt = b.dataset.cap; lbCap.textContent = b.dataset.cap;
       lbNum.textContent = lbSet.length > 1 ? (lbI + 1) + ' / ' + lbSet.length : '';
       lb.classList.toggle('single', lbSet.length < 2);
+      if (lbSide) lbSide.querySelectorAll('.lb-th').forEach(function(t, n){ t.classList.toggle('on', n === lbI); t.setAttribute('aria-current', n === lbI ? 'true' : 'false'); });
+    };
+    /* Фото из отзыва: рядом с фото (на телефоне — под ним) автор, услуги, полный текст и все фото этого отзыва */
+    var lbReview = function(card){
+      lb.classList.toggle('review', !!card);
+      if (!lbSide) return;
+      lbSide.textContent = '';
+      if (!card) return;
+      var h = card.querySelector('.rv-h').cloneNode(true), q = h.querySelector('.rv-q'); if (q) q.remove();
+      lbSide.appendChild(h);
+      var tags = card.querySelector('.rv-tags'); if (tags) lbSide.appendChild(tags.cloneNode(true));
+      var p = card.querySelector('.rv-text').cloneNode(true); lbSide.appendChild(p);
+      if (lbSet.length > 1) {
+        var box = document.createElement('div'); box.className = 'lb-ths';
+        box.innerHTML = '<small>Фото из отзыва</small><div></div>';
+        lbSet.forEach(function(x, n){
+          var t = document.createElement('button'); t.type = 'button'; t.className = 'lb-th';
+          t.setAttribute('aria-label', 'Фото ' + (n + 1) + ' из ' + lbSet.length);
+          var im = document.createElement('img'); im.src = x.querySelector('img').getAttribute('src'); im.alt = ''; t.appendChild(im);
+          t.addEventListener('click', function(){ lbShow(n); });
+          box.lastChild.appendChild(t);
+        });
+        lbSide.appendChild(box);
+      }
     };
     document.addEventListener('click', function(e){
       var b = e.target.closest('[data-lb]'); if (!b) return;
       lbSet = [].slice.call(document.querySelectorAll('[data-lb="' + b.dataset.lb + '"]'));
+      lbReview(b.closest('.rv'));
       lbShow(lbSet.indexOf(b));
       if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
     });
@@ -696,38 +722,111 @@
     cd.addEventListener('click', function(e){ if (e.target === cd) closeCls(); });
   })();
 
-  /* Отзывы: лента медленно и непрерывно едет по кругу. Пальцем можно листать, потом лента продолжает сама */
+  /* Отзывы: «фокус» — одна карточка в центре, соседние приглушены. Сами сменяются, пока на них не навели мышь, не держат палец и не открыто фото.
+     Время показа зависит от длины отзыва. Листают стрелками, точками, свайпом или нажатием на соседнюю карточку. Без скрипта остаётся обычная лента */
   (function(){
-    var row = document.querySelector('.rv-row'); if (!row || reduce) return;
-    var orig = [].slice.call(row.children);
-    /* Копии карточек нужны только для непрерывной ленты: они скрыты от клавиатуры и экранных читалок, а нажатие на фото в копии открывает фото исходной карточки */
-    orig.forEach(function(c){
-      var k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.classList.add('rv-clone');
-      k.querySelectorAll('a, button').forEach(function(x){ x.tabIndex = -1; });
-      var src = c.querySelectorAll('[data-lb]');
-      k.querySelectorAll('[data-lb]').forEach(function(x, n){ x.removeAttribute('data-lb'); x.addEventListener('click', function(){ if (src[n]) src[n].click(); }); });
-      row.appendChild(k);
-    });
+    var row = document.getElementById('rvRow'); if (!row) return;
+    var cards = [].slice.call(row.querySelectorAll('.rv')), n = cards.length; if (n < 2) return;
     var lbBox = document.getElementById('lbDlg');
-    var pos = 0, last = null, pause = 0, vis = true, SPEED = 0.032;
-    var half = function(){ var a = row.children[orig.length]; return a ? a.offsetLeft - row.children[0].offsetLeft : 0; };
-    var hold = function(ms){ pause = Math.max(pause, performance.now() + ms); };
-    ['pointerdown', 'touchstart', 'wheel'].forEach(function(ev){ row.addEventListener(ev, function(){ hold(3500); }, {passive: true}); });
-    row.addEventListener('touchend', function(){ hold(2500); }, {passive: true});
-    row.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') pause = Infinity; });
-    row.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') { pause = 0; hold(400); } });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis = es[0].isIntersecting; }).observe(row);
+    var pad = function(x){ return (x < 10 ? '0' : '') + x; };
+    var arr = function(d){ return '<button class="cf-arr" type="button" data-rv="' + d + '" aria-controls="rvRow" aria-label="' + (d < 0 ? 'Предыдущий' : 'Следующий') + ' отзыв"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'; };
+
+    row.classList.add('is-focus');
+    row.removeAttribute('role');
+    row.setAttribute('aria-roledescription', 'карусель');
+    cards.forEach(function(c, k){ c.setAttribute('role', 'group'); c.setAttribute('aria-roledescription', 'отзыв'); c.setAttribute('aria-label', (k + 1) + ' из ' + n); });
+
+    /* Под карточками: полоса времени и точки; на телефоне ещё стрелки со счётчиком */
+    var ctl = document.createElement('div'); ctl.className = 'rv-ctl';
+    ctl.innerHTML = '<div class="rv-prog" aria-hidden="true"><i></i></div><div class="rv-dots"></div>';
+    var dots = ctl.querySelector('.rv-dots');
+    cards.forEach(function(c, k){
+      var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span>';
+      b.setAttribute('aria-label', 'Отзыв ' + (k + 1) + ' из ' + n + ': ' + c.querySelector('.rv-who b').textContent);
+      b.addEventListener('click', function(){ go(k); });
+      dots.appendChild(b);
+    });
+    var pnav = document.createElement('div'); pnav.className = 'rv-pnav';
+    pnav.innerHTML = arr(-1) + '<span class="rv-num" aria-hidden="true"><b>01</b> / ' + pad(n) + '</span>' + arr(1);
+    row.parentNode.insertBefore(pnav, row.nextSibling);
+    row.parentNode.insertBefore(ctl, pnav);
+    var bar = ctl.querySelector('.rv-prog i'), num = pnav.querySelector('.rv-num b');
+
+    /* «Читать полностью» на телефоне: открывает окно с полным текстом и фото */
+    cards.forEach(function(c){
+      var p = c.querySelector('.rv-text'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'rv-full'; b.hidden = true; b.textContent = 'Читать полностью';
+      b.addEventListener('click', function(){ var pic = c.querySelector('[data-lb]'); if (pic) pic.click(); else { p.style.webkitLineClamp = 'unset'; p.style.display = 'block'; b.hidden = true; fit(); } });
+      p.parentNode.insertBefore(b, p.nextSibling);
+    });
+
+    var i = 0, elapsed = 0, last = null, hover = false, inside = false, touch = false, vis = false;
+    var dur = function(){ var L = cards[i].querySelector('.rv-text').textContent.length; return Math.max(6000, Math.min(14000, 5000 + L * 30)); };
+    var layout = function(){
+      var W = row.clientWidth, cw = cards[0].offsetWidth, dx = cw * 0.85, phone = W < 600;
+      cards.forEach(function(c, k){
+        var rel = ((k - i) % n + n) % n; if (rel > n / 2) rel -= n;
+        var a = Math.abs(rel), on = a === 0;
+        c.style.transform = 'translateX(' + Math.round(rel * dx) + 'px) translateY(-50%) rotateY(' + (rel * -22) + 'deg) scale(' + [1, .82, .68][Math.min(a, 2)] + ')';
+        c.style.opacity = on ? 1 : a === 1 ? .5 : (a === 2 && !phone ? .14 : 0);
+        c.style.zIndex = 10 - a;
+        c.style.filter = on ? '' : 'blur(' + Math.min(a, 2) * 2 + 'px)';
+        c.classList.toggle('on', on);
+        c.setAttribute('aria-hidden', on ? 'false' : 'true');
+        c.querySelectorAll('button, a').forEach(function(x){ x.tabIndex = on ? 0 : -1; });
+      });
+      [].forEach.call(dots.children, function(d, k){ d.classList.toggle('on', k === i); d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+      num.textContent = pad(i + 1);
+    };
+    /* Высота сцены — по самой высокой карточке; «Читать полностью» — только там, где текст обрезан */
+    var fit = function(){
+      var H = 0;
+      cards.forEach(function(c){
+        var p = c.querySelector('.rv-text'), b = c.querySelector('.rv-full');
+        b.hidden = true; b.hidden = !(p.scrollHeight > p.clientHeight + 2);
+        H = Math.max(H, c.offsetHeight);
+      });
+      row.style.height = (H + (row.clientWidth < 600 ? 12 : 24)) + 'px';
+      layout();
+    };
+    var go = function(k){ i = ((k % n) + n) % n; elapsed = 0; bar.style.transform = 'scaleX(0)'; layout(); };
+
+    document.querySelectorAll('[data-rv]').forEach(function(b){ b.addEventListener('click', function(){ go(i + (+b.dataset.rv)); }); });
+    /* Нажатие на соседнюю карточку делает её главной (и не открывает фото) */
+    row.addEventListener('click', function(e){
+      var c = e.target.closest('.rv'); if (!c || c.classList.contains('on')) return;
+      e.preventDefault(); e.stopPropagation(); go(cards.indexOf(c));
+    }, true);
+    /* Свайп пальцем и жест тачпадом влево-вправо */
+    var tx = null;
+    row.addEventListener('touchstart', function(e){ touch = true; tx = e.touches[0].clientX; }, {passive: true});
+    row.addEventListener('touchend', function(e){ touch = false; if (tx === null) return; var d = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(d) > 40) go(i + (d < 0 ? 1 : -1)); }, {passive: true});
+    row.addEventListener('touchcancel', function(){ touch = false; tx = null; }, {passive: true});
+    var wsum = 0, wlock = 0;
+    row.addEventListener('wheel', function(e){
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      var now = performance.now(); if (now < wlock) return;
+      wsum += e.deltaX; if (Math.abs(wsum) > 60) { go(i + (wsum > 0 ? 1 : -1)); wsum = 0; wlock = now + 600; }
+    }, {passive: false});
+    row.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') hover = true; });
+    row.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') hover = false; });
+    row.addEventListener('focusin', function(){ inside = true; });
+    row.addEventListener('focusout', function(e){ if (!row.contains(e.relatedTarget)) inside = false; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis = es[0].isIntersecting; }, {threshold: .3}).observe(row); else vis = true;
+
+    var lastW = 0;
+    if ('ResizeObserver' in window) new ResizeObserver(function(){ if (row.clientWidth !== lastW) { lastW = row.clientWidth; fit(); } }).observe(row);
+    else window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    window.addEventListener('load', fit);
+    fit();
+    if (reduce) return;
     (function tick(ts){
-      if (last !== null) {
-        var H = half();
-        if (ts > pause && vis && H > 0 && !(lbBox && lbBox.open)) {
-          pos += (ts - last) * SPEED;
-          if (pos >= H) pos -= H;
-          row.scrollLeft = pos;
-        } else {
-          pos = row.scrollLeft;
-          if (H > 0 && pos >= H) { pos -= H; row.scrollLeft = pos; }
-        }
+      if (last !== null && vis && !hover && !inside && !touch && !document.hidden && !(lbBox && lbBox.open)) {
+        elapsed += Math.min(ts - last, 64);
+        var D = dur();
+        if (elapsed >= D) go(i + 1); else bar.style.transform = 'scaleX(' + (elapsed / D).toFixed(4) + ')';
       }
       last = ts; requestAnimationFrame(tick);
     })(performance.now());
