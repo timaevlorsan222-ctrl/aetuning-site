@@ -78,6 +78,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;text-transform:uppercase;lin
 .groove-t{border-top:1px solid var(--groove);box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
 .groove-b{border-bottom:1px solid var(--groove);box-shadow:0 1px 0 rgba(255,255,255,.045)}
 .inset{background:var(--panel);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.05)}
+/* Разделитель блоков со знаком AE, стоит ровно на стыке блоков. Обычно по ширине колонки текста; на стыке блоков разного цвета (.wide) — от края до края экрана */
 .brandline{display:flex;align-items:center;gap:18px;max-width:var(--wrap);margin:0 auto;padding:10px var(--gut)}
 .brandline::before,.brandline::after{content:"";flex:1;height:2px;background:rgba(0,0,0,.65);box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .brandline svg{width:58px;height:auto;flex:none}
@@ -171,9 +172,6 @@ section{padding:64px 0}
 .perks li{padding:10px 14px;font-size:14px;font-weight:500}
 
 /* След протектора */
-.track{display:block;width:100%;height:120px}
-.track .ghost{stroke:rgba(0,0,0,.45)}
-.track .live{stroke:#5a5f65}
 
 /* Звёздное небо */
 .sky{position:relative;overflow:hidden;background:#0c0d10;padding:72px 0;box-shadow:inset 0 16px 26px rgba(0,0,0,.75),inset 0 -16px 26px rgba(0,0,0,.75)}
@@ -691,6 +689,7 @@ dialog.svc-dlg::backdrop{background:rgba(0,0,0,.6)}
 
 /* Разделители ровно на стыке блоков */
 .brandline{position:relative;z-index:4;height:0;padding:0 var(--gut)}
+.brandline.wide{max-width:none;padding:0}
 .brandline svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 
 /* Все услуги: иконки */
@@ -1003,7 +1002,6 @@ section[id]{scroll-margin-top:56px}
 html.menu-open{overflow:hidden}
 
 /* Следы шин: на телефоне и планшете не показываем */
-@media (max-width:1099px), (hover:none) and (pointer:coarse){ .track{display:none} }
 
 /* --- Шапка: кнопка меню --- */
 .top nav{display:none !important}
