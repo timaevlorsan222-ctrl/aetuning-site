@@ -159,14 +159,6 @@ section{padding:64px 0}
 .car figcaption span{display:block;font-family:var(--body);text-transform:none;font-weight:400;font-size:14px;color:var(--mute)}
 
 /* Отзывы */
-.rv{display:grid;grid-auto-flow:column;grid-auto-columns:84%;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut) * -1);padding:0 var(--gut) 10px;scroll-padding-left:var(--gut)}
-.rcard{scroll-snap-align:start;display:flex;flex-direction:column;gap:18px;min-height:230px;padding:22px 22px 20px;text-decoration:none;color:var(--paper);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
-.rcard:hover{background:rgba(0,0,0,.36)}
-.rcard .what{font-size:12px;color:var(--lamp);font-weight:600}
-.rcard p{font-size:18px;line-height:1.45;flex:1}
-.rcard .who{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
-.rcard .who b{color:var(--paper);font-weight:500}
-.rnote{margin-top:14px;font-size:12px}
 
 /* Студия */
 .studio{display:grid;gap:28px}
@@ -298,7 +290,6 @@ section{padding:64px 0}
   .groups{grid-template-columns:1fr 1fr;column-gap:40px}
   .works{grid-template-columns:1fr 1fr;gap:56px 32px;align-items:end}
   .cars{grid-auto-columns:calc((100% - 30px) / 4)}
-  .rv{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);overflow:visible;margin:0;padding:0}
   .studio{grid-template-columns:.8fr 1.2fr;align-items:center}
   .quiz{grid-template-columns:1.25fr .75fr;align-items:start}
   .classes{grid-template-columns:repeat(4,1fr)}
@@ -1320,39 +1311,108 @@ html[data-hv="1"] .hero h1,html[data-hv="1"] .hero .lead{text-shadow:0 2px 22px 
 .rv-score{display:flex;align-items:center;gap:14px}
 .rv-score b{font-family:var(--display);font-weight:600;font-size:60px;line-height:.9}
 .rv-score .stars{display:flex;gap:3px}
-.rv-score .stars svg{width:20px;height:20px;fill:#e9c46a}
+.rv-score .stars svg{width:20px;height:20px;fill:#dfe4e8}
 .rv-score small{display:block;margin-top:6px;color:var(--mute);font-size:13px;line-height:1.35}
 .rv-sum .yw-btns{margin:0}
-.rv-row{display:grid;grid-auto-flow:column;grid-auto-columns:min(84%,340px);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;margin:0 calc(var(--gut) * -1);padding:6px var(--gut) 18px;scroll-padding-left:var(--gut);scrollbar-width:none}
+/* Стрелки отзывов: на компьютере справа от кнопок, на телефоне — под карточками */
+.rv-nav{display:none;gap:10px;margin-left:auto}
+
+.rv-row{display:grid;grid-auto-flow:column;grid-auto-columns:min(84%,340px);gap:14px;overflow-x:auto;overscroll-behavior-x:contain;margin:0 calc(var(--gut) * -1);padding:6px var(--gut) 18px;scroll-padding-left:var(--gut);scrollbar-width:none}
 .rv-row::-webkit-scrollbar{display:none}
-.rv{position:relative;display:flex;flex-direction:column;gap:14px;min-height:300px;padding:20px 20px 16px;background:linear-gradient(165deg,#41464c 0%,#2d3136 34%,#212428 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.6);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
-.rv::before{content:"";position:absolute;left:20px;right:20px;top:0;height:2px;background:linear-gradient(90deg,#e9c46a,rgba(233,196,106,0))}
+@media (max-width:899px){ .rv-row{align-items:start} }
+.rv{position:relative;display:flex;flex-direction:column;gap:14px;min-height:280px;padding:20px 20px 20px;background:linear-gradient(165deg,#41464c 0%,#2d3136 34%,#212428 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.6);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
 .rv-h{display:flex;align-items:center;gap:12px;padding-right:26px}
 .rv-ava{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;font:600 19px/1 var(--display);color:#151515;background:linear-gradient(180deg,#f3f5f6,#b8bec4 46%,#e6e9eb 54%,#a3aab1);box-shadow:0 4px 10px rgba(0,0,0,.4)}
 .rv-who{min-width:0}
 .rv-who b{display:block;font-family:var(--display);font-weight:600;font-size:19px;line-height:1.1;text-transform:uppercase;letter-spacing:0}
 @media (max-width:599px){ .rv-who b{font-size:17px} .rv-ava{width:40px;height:40px;font-size:17px} .rv-h{gap:10px} }
 .rv-who small{display:block;margin-top:3px;color:var(--mute);font-size:12.5px;white-space:nowrap}
-.rv-q{position:absolute;top:18px;right:18px;width:24px;height:24px;fill:rgba(233,196,106,.55)}
+.rv-q{position:absolute;top:18px;right:18px;width:24px;height:24px;fill:rgba(219,232,241,.28)}
 .rv-tags{display:flex;flex-wrap:wrap;gap:6px}
 .rv-tags span{padding:5px 9px;font-size:12px;font-weight:600;line-height:1.2;color:#eef0f2;background:rgba(0,0,0,.42);box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
-.rv-ph{display:grid;gap:9px;margin:2px 0}
-.rv-ph i{display:block;height:9px;background:rgba(255,255,255,.13)}
-.rv-f{display:flex;justify-content:flex-end;margin-top:auto;padding-top:12px;border-top:1px solid rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-size:13px}
-.rv-gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rv-gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto}
 .rv-pic{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;overflow:hidden;cursor:zoom-in;background:#15171a;box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1)}
 .rv-pic[hidden]{display:none}
 .rv-pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
 .rv-pic:hover img{transform:scale(1.05)}
 .rv-more{position:absolute;inset:0;display:grid;place-items:center;font:600 22px/1 var(--display);color:#fff;background:rgba(10,11,13,.62)}
-.rv-f a{color:var(--lamp);font-weight:600;text-decoration:none;white-space:nowrap}
-.rv-f a:hover{text-decoration:underline;text-underline-offset:3px}
-.rv-note{margin-top:4px;font-size:13px;line-height:1.5}
 @media (min-width:900px){
-  .rv-row{grid-auto-columns:calc((100% - 2 * var(--gut) - 24px) / 3)}
+  .rv-row{grid-auto-columns:calc((100% - 2 * var(--gut) - 28px) / 3)}
+  .rv-nav{display:flex}
 }
 
 @media (prefers-reduced-motion:reduce){ .rv-row{scroll-snap-type:x mandatory} .rv{scroll-snap-align:start} }
+
+/* ===== Отзывы: «фокус» — карточка в центре, соседние приглушены и уходят в стороны. Включает скрипт классом .is-focus ===== */
+#otzyvy{overflow-x:clip}
+@supports not (overflow:clip){ #otzyvy{overflow-x:hidden} }
+.rv-row.is-focus{--cw:min(540px,82%);display:block;position:relative;overflow:visible;height:520px;margin:0 calc(var(--gut) * -1);padding:0;perspective:1400px;touch-action:pan-y}
+.is-focus .rv{position:absolute;left:50%;top:50%;width:var(--cw);margin-left:calc(var(--cw) / -2);min-height:0;padding:32px 34px 30px;gap:16px;transition:transform .6s cubic-bezier(.2,.7,.1,1),opacity .45s ease,filter .45s ease}
+.is-focus .rv:not(.on){cursor:pointer}
+.is-focus .rv:not(.on) *{pointer-events:none}
+.is-focus .rv.on{background:linear-gradient(165deg,#4b5157 0%,#31353a 38%,#222529 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(219,232,241,.14),inset 0 -1px 0 rgba(0,0,0,.6)}
+.is-focus .rv-h{padding-right:44px}
+.is-focus .rv-q{top:22px;right:24px;width:34px;height:34px}
+.is-focus .rv.on .rv-q{fill:rgba(219,232,241,.7)}
+.is-focus .rv-ava{width:50px;height:50px;font-size:21px}
+.is-focus .rv-who b{font-size:24px}
+.is-focus .rv-text{font-size:16px;line-height:1.6}
+.is-focus .rv-gal{gap:8px;max-width:388px;margin-top:2px}
+.rv-pic::after{content:"";position:absolute;right:6px;bottom:6px;width:24px;height:24px;background:rgba(10,11,13,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.3 15.3 20 20M10.5 7.5v6M7.5 10.5h6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.rv-full{align-self:flex-start;margin-top:-6px;padding:4px 0;border:0;background:none;cursor:pointer;font:600 13px/1.3 var(--body);color:var(--lamp);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(219,232,241,.4)}
+.rv-full[hidden]{display:none}
+@media (max-width:599px){
+  .rv-row.is-focus{--cw:82%}
+  .is-focus .rv{padding:22px 20px 20px;gap:14px}
+  .is-focus .rv-ava{width:44px;height:44px;font-size:19px}
+  .is-focus .rv-who b{font-size:18px}
+  .is-focus .rv-q{top:20px;right:20px;width:28px;height:28px}
+  /* На телефоне длинный отзыв — первые 5 строк, целиком он открывается в окне по «Читать полностью» */
+  .is-focus .rv-text{font-size:14.5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden}
+}
+.rv-ctl{display:flex;align-items:center;gap:22px;margin-top:22px}
+.rv-prog{position:relative;flex:1;height:2px;background:rgba(255,255,255,.12)}
+.rv-prog i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#8e959c,#f3f5f6)}
+.rv-dots{display:flex;gap:2px}
+.rv-dots button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.rv-dots span{display:block;width:10px;height:3px;background:rgba(255,255,255,.28);transition:width .3s,background .3s}
+.rv-dots .on span{width:22px;background:var(--lamp)}
+.rv-pnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.rv-num{min-width:72px;text-align:center;font:600 22px/1 var(--display);letter-spacing:.06em;color:#6f757b}
+.rv-num b{font-weight:600;color:var(--paper)}
+@media (min-width:900px){ .rv-pnav{display:none} }
+/* На телефоне и планшете вместо точек — счётчик со стрелками под полосой времени */
+@media (max-width:899px){ .rv-dots{display:none} .rv-ctl{margin-top:16px} }
+@media (prefers-reduced-motion:reduce){ .is-focus .rv,.rv-dots span{transition:none} .rv-prog{display:none} .rv-ctl{justify-content:center} }
+
+/* ===== Окно с фото из отзыва, как на Яндекс Картах: фото и рядом сам отзыв ===== */
+.lb-side{display:none}
+.lb.review .lb-side{display:flex;flex-direction:column;gap:14px;box-sizing:border-box;padding:24px 22px;background:linear-gradient(165deg,#41464c 0%,#2d3136 34%,#212428 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.6);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.lb-side .rv-text{display:block;overflow:visible;font-size:15px;line-height:1.6}
+.lb-ths{margin-top:auto;padding-top:16px;border-top:1px solid rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.lb-ths small{display:block;margin-bottom:10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.lb-ths div{display:flex;flex-wrap:wrap;gap:8px}
+.lb-th{width:60px;height:60px;padding:0;border:0;cursor:pointer;background:#15171a;opacity:.5}
+.lb-th img{width:100%;height:100%;object-fit:cover}
+.lb-th.on{opacity:1;box-shadow:0 0 0 2px #1f2225,0 0 0 4px var(--lamp)}
+.lb.review .lb-fig figcaption{display:none}
+@media (min-width:900px){
+  .lb.review[open]{grid-template-columns:minmax(0,1fr) 320px;gap:32px;padding:72px 64px;align-items:center}
+  .lb.review .lb-fig{max-width:100%}
+  .lb.review .lb-fig img{max-height:calc(100dvh - 160px)}
+  .lb.review .lb-side{width:320px;max-height:calc(100dvh - 144px);overflow:auto}
+  .lb.review .lb-arr.prev{left:74px}
+  .lb.review .lb-arr.next{right:426px}
+  .lb.review .lb-num{left:calc(50% - 176px)}
+}
+@media (max-width:899px){
+  .lb.review[open]{display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;padding:calc(64px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom))}
+  .lb.review .lb-fig{max-width:none;padding:0}
+  .lb.review .lb-fig img{width:100%;height:56dvh;max-height:none;object-fit:contain;box-shadow:none}
+  .lb.review .lb-side{flex:none;margin:16px 16px 0}
+  .lb.review .lb-arr{position:absolute;top:calc(64px + env(safe-area-inset-top) + 28dvh)}
+  .lb.review .lb-num{position:absolute;top:calc(24px + env(safe-area-inset-top));left:20px;bottom:auto;transform:none;font:600 20px/1 var(--display);letter-spacing:.06em;color:var(--paper)}
+}
 
 /* --- До и после: на планшете и компьютере сетка, как раньше; карусель только на телефоне --- */
 @media (min-width:600px){
